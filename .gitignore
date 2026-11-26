@@ -11,6 +11,7 @@ env/
 
 # Salidas del conversor
 *.3mf
+*_colores.txt
 *_color.obj
 *_color.mtl
 

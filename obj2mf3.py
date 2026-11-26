@@ -23,11 +23,14 @@ Opciones:
   --obj-color        además, guarda un OBJ+MTL con un material por color
   -o / --salida      fichero 3MF de salida (por defecto <modelo>.3mf)
 
+Además del 3MF, siempre escribe <modelo>_colores.txt con la lista de colores
+generados (extrusor, código hex, nombre aproximado y % de uso).
+
 Dependencias:
   pip install numpy pillow scipy fast-simplification
   (fast-simplification solo hace falta si reduces la malla)
 """
-import argparse, io, os, sys, zipfile
+import argparse, colorsys, io, os, sys, zipfile
 import numpy as np
 from PIL import Image
 
@@ -213,6 +216,41 @@ def escribir_3mf(path, P, F, tri, C):
     return hexcol
 
 
+def nombre_color(rgb):  # rgb en 0..1 -> nombre del color en español (por tono/claridad)
+    h, s, v = colorsys.rgb_to_hsv(*(float(x) for x in rgb[:3]))
+    h *= 360
+    if s < 0.12:                                 # acromático
+        return ('Negro' if v < 0.12 else 'Gris oscuro' if v < 0.38 else
+                'Gris' if v < 0.62 else 'Gris claro' if v < 0.86 else 'Blanco')
+    if 20 <= h < 50 and v > 0.7 and s < 0.5:     # cálido pálido
+        return 'Beige'
+    if 15 <= h < 50 and v < 0.6 and s > 0.25:    # naranja oscuro/apagado
+        return 'Marrón'
+    base = ('Rojo' if h < 15 or h >= 345 else 'Naranja' if h < 45 else
+            'Amarillo' if h < 66 else 'Verde' if h < 160 else 'Cian' if h < 195 else
+            'Azul' if h < 255 else 'Morado' if h < 290 else 'Magenta' if h < 330 else 'Rosa')
+    if v < 0.4:
+        return base + ' oscuro'
+    if s < 0.4:
+        return base + ' apagado'
+    if v > 0.85 and s < 0.55:
+        return base + ' claro'
+    return base
+
+
+def escribir_txt(path, obj, hexcol, C, tri):
+    """Informe de texto con los colores generados: extrusor, hex, nombre y % de uso."""
+    k = len(C)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(f'Colores generados para {os.path.basename(obj)}\n')
+        f.write('(generado por obj2mf3.py)\n\n')
+        f.write('Extrusor  Hex       Nombre          Uso\n')
+        f.write('--------  --------  --------------  ------\n')
+        for j in range(k):
+            pct = (tri == j).mean() * 100
+            f.write(f'{j+1:<8}  {hexcol[j]:<8}  {nombre_color(C[j]):<14}  {pct:5.1f}%\n')
+
+
 def escribir_obj_color(base, P, F, tri, C):
     nombre = os.path.basename(base)
     with open(base + '.mtl', 'w') as m:
@@ -271,13 +309,16 @@ def main():
     P[:, :2] -= P[:, :2].max(0) / 2
 
     hexcol = escribir_3mf(salida, P, Fv, tri, C)
+    txt = os.path.splitext(a.obj)[0] + '_colores.txt'
+    escribir_txt(txt, a.obj, hexcol, C, tri)
     if a.obj_color:
         escribir_obj_color(os.path.splitext(salida)[0] + '_color', P, Fv, tri, C)
 
     print(f'\nHecho: {salida}  ({len(Fv)} triángulos, {P.max(0)[0]-P.min(0)[0]:.1f} x '
           f'{P.max(0)[1]-P.min(0)[1]:.1f} x {P.max(0)[2]:.1f} mm)')
     for j, h in enumerate(hexcol):
-        print(f'  Extrusor {j+1}: {h}  {(tri == j).mean()*100:5.1f} %')
+        print(f'  Extrusor {j+1}: {h}  {nombre_color(C[j])}  {(tri == j).mean()*100:5.1f} %')
+    print(f'Lista de colores: {txt}')
 
 
 if __name__ == '__main__':

@@ -65,6 +65,21 @@ python3 obj2mf3.py modelo.obj --textura otra.png      # si no quieres usar el MT
 ### Salida
 
 - Un `.3mf` con la malla, un color base por filamento y la pintura por triángulo.
+- **`<modelo>_colores.txt`** (siempre): la lista de colores generados, con el número de
+  extrusor, el **código hex**, un **nombre** de color aproximado y el **% de uso**. Ejemplo:
+
+  ```
+  Colores generados para modelo.obj
+  (generado por obj2mf3.py)
+
+  Extrusor  Hex       Nombre          Uso
+  --------  --------  --------------  ------
+  1         #3B5B7A   Azul marino      42.1%
+  2         #8A1F1F   Rojo oscuro      28.0%
+  3         #D9C27A   Beige            19.4%
+  4         #2E2E2E   Gris oscuro      10.5%
+  ```
+
 - Por consola: dimensiones finales y el **% de superficie de cada extrusor** (el extrusor 1
   es siempre el color más usado).
 - Con `--obj-color`, además un `OBJ`+`MTL` agrupado por color (útil para revisar en otras apps).
