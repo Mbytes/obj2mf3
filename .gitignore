@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Salidas del conversor
+*.3mf
+*_color.obj
+*_color.mtl
+
+# Ficheros de entrada de ejemplo (coméntalo si quieres versionar alguno)
+# *.obj
+# *.mtl
+# *.png
+
+# Sistema / editores
+.DS_Store
+.idea/
+.vscode/
+*.swp

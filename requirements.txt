@@ -1,0 +1,4 @@
+numpy
+pillow
+scipy
+fast-simplification   # solo necesario si reduces la malla (-t > 0)
